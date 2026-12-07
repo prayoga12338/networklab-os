@@ -1,6 +1,5 @@
 # paket yang dihapus agar ISO ringan (tidak relevan untuk lab jaringan)
 libreoffice*
-thunderbird
 transmission-gtk
 pidgin
 gnome-mines

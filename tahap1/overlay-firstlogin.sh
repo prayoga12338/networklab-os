@@ -19,6 +19,14 @@ Latihan awal:
 
 Gunakan hanya pada jaringan milik sendiri atau dengan izin.
 TXT
+# Tandai pintasan desktop sebagai tepercaya (Xfce memakai checksum sha256)
+for f in "$HOME"/Desktop/*.desktop; do
+  [ -f "$f" ] || continue
+  chmod +x "$f"
+  sum=$(sha256sum "$f" | cut -d' ' -f1)
+  gio set "$f" metadata::xfce-exe-checksum "$sum" 2>/dev/null || true
+  gio set "$f" metadata::trusted true 2>/dev/null || true
+done
 if command -v zenity >/dev/null; then
   zenity --info --width=420 --title="NetworkLab-os" \
     --text="Selamat datang di NetworkLab-os!\n\nPanduan latihan ada di folder ~/NetworkLab-Labs/PANDUAN.txt" 2>/dev/null &
