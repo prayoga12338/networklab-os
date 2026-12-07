@@ -1,0 +1,20 @@
+# paket|alasan pemilihan (target pengguna: mahasiswa/praktisi lab jaringan)
+wireshark|Analisis paket grafis (alat utama lab jaringan)
+tshark|Analisis paket via CLI, untuk skrip dan otomasi
+nmap|Pemindaian host dan port, audit jaringan
+tcpdump|Penangkap paket ringan untuk diagnosis cepat
+traceroute|Menelusuri jalur paket antar-router
+mtr-tiny|Gabungan ping dan traceroute secara real-time
+iperf3|Mengukur throughput dan latensi antar-host
+net-tools|Perintah klasik ifconfig, netstat, arp, route
+iproute2|Perintah modern ip, ss untuk konfigurasi jaringan
+dnsutils|dig dan nslookup untuk uji DNS
+whois|Pencarian informasi domain dan IP
+netcat-openbsd|Uji koneksi TCP/UDP dan transfer data sederhana
+ethtool|Memeriksa dan mengatur parameter NIC
+openssh-server|Praktik akses remote SSH
+curl|Uji HTTP/API dari terminal
+git|Kontrol versi, wajib untuk proyek
+vim|Editor teks terminal untuk edit konfigurasi
+htop|Pemantau proses dan sumber daya
+bridge-utils|Praktik bridge/switch virtual
