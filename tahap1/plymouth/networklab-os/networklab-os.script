@@ -1,0 +1,20 @@
+# Tema Plymouth NetworkLab-os: logo di tengah dengan latar ungu gelap.
+Window.SetBackgroundTopColor(0.11, 0.02, 0.23);
+Window.SetBackgroundBottomColor(0.30, 0.06, 0.45);
+
+logo.image = Image("logo.png");
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+lw = logo.image.GetWidth();
+lh = logo.image.GetHeight();
+# perkecil bila layar sempit (maksimum 60% lebar layar)
+if (lw > sw * 0.6) {
+  scale = (sw * 0.6) / lw;
+  logo.image = logo.image.Scale(lw * scale, lh * scale);
+  lw = logo.image.GetWidth();
+  lh = logo.image.GetHeight();
+}
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(sw / 2 - lw / 2);
+logo.sprite.SetY(sh / 2 - lh / 2);
+logo.sprite.SetOpacity(1);

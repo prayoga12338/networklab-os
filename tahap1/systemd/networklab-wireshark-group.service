@@ -1,0 +1,10 @@
+[Unit]
+Description=NetworkLab-os: tambahkan pengguna biasa ke grup wireshark
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/networklab-wireshark-group.sh
+
+[Install]
+WantedBy=multi-user.target

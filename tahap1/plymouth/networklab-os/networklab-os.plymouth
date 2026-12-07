@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=NetworkLab-os
+Description=Layar boot NetworkLab-os
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/networklab-os
+ScriptFile=/usr/share/plymouth/themes/networklab-os/networklab-os.script
