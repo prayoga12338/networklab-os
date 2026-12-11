@@ -68,3 +68,9 @@ tercantum pada langkah 4-5, 7, 9-10 di atas.
 Tema Plymouth, parameter `username=networklab` pada menu boot, layanan grup wireshark, dan
 penandaan pintasan Wireshark sebagai tepercaya baru ditulis dan belum diuji di ISO.
 Catat hasil ujinya di sini setelah build.
+
+## Branding pasca-instal (ISO 1.0)
+Layar loading pada sesi live memakai `initrd` bawaan ISO asli dan tetap bertuliskan Xubuntu.
+Pada sistem yang sudah terinstal, jalankan `bash tahap1/apply-branding.sh` lalu reboot untuk
+mengganti layar loading (Plymouth), nama menu GRUB, dan nama distro. Belum terverifikasi
+di ISO ini; catat hasilnya di sini setelah diuji.
