@@ -3,6 +3,12 @@
 Distro kustom berbasis **Xubuntu 24.04.5 LTS (XFCE)** yang dibangun dengan **Cubic**.
 Tagline: *Learn . Experiment . Connect*
 
+## Status ringkas
+| Versi | Status |
+|---|---|
+| **ISO 1.0** | Terbukti: boot live, instal, boot dari disk, nmap, Wireshark (tangkap paket), skrip first-login. Butuh langkah perbaikan manual (lihat di bawah). |
+| **ISO 1.1** | Boot live dan seeding snap berhasil, tetapi penginstal menampilkan "Ada yang salah" begitu jendelanya terbuka. Penyebab belum ditemukan. Lihat bagian "Catatan ISO 1.1". |
+
 ## Isi repositori
 ```
 tahap1/
@@ -10,67 +16,93 @@ tahap1/
   packages-install.txt      20 paket + alasan pemilihan
   packages-remove.txt       paket yang dihapus
   overlay-firstlogin.sh     skrip first-login
-  plymouth/networklab-os/   tema layar boot (logo NetworkLab-os)
-  systemd/                  layanan penambah grup wireshark
+  apply-branding.sh         branding pasca-instal (layar loading, nama menu GRUB)
+  plymouth/networklab-os/   tema layar loading
+  systemd/                  layanan penambah grup wireshark (v1.1)
   patch-boot-menu.sh        ganti teks menu boot ISO (di host)
-  verify-iso.sh             cek isi ISO vs custom-disk (di host)
+  verify-iso.sh             cek isi ISO vs custom-disk, opsi --fix (di host)
   assets/                   logo dan wallpaper
 tahap2/                     diisi pada Tahap 2
 ```
+Versi 1.0 dari `customize.sh` ada pada riwayat Git (commit `bd97ae7`). Berkas `customize.sh`
+saat ini adalah versi 1.1.
 
-## Langkah build dari nol
+## Langkah build ISO 1.0 dari nol
 Host: Ubuntu 22.04/24.04, RAM >= 8 GB, disk kosong >= 50 GB.
 
-1. Pasang Cubic dan Git: `sudo apt-add-repository universe && sudo apt-add-repository ppa:cubic-wizard/release && sudo apt update && sudo apt install -y cubic git`
-2. Unduh **xubuntu-24.04.5-desktop-amd64.iso** dari xubuntu.org ke folder kosong `~/cubic-networklab`, cocokkan SHA256-nya dengan `SHA256SUMS` di mirror.
-3. `git clone https://github.com/prayoga12338/networklab-os.git ~/networklab-os-kit`
-4. Jalankan `cubic ~/cubic-networklab`, pilih ISO, dan isi halaman proyek:
-   - **Version** `1.1`, **Filename** `NetworkLab-os-1.1-amd64.iso`, **Volume ID** `NetworkLab-os 1.1`,
-     **Release** `NetworkLab-os`, **Disk Name** `NetworkLab-os 1.1`
-   - **Hilangkan centang "Update the release description"**. Jika dicentang, Cubic menimpa
-     `PRETTY_NAME` menjadi Xubuntu.
-5. Halaman "Select snap packages to remove": **jangan centang apa pun**. Menghapus snap
-   (mis. Thunderbird) membuat `seed.yaml` masih menyebutnya, snap seeding gagal, dan
-   penginstal (yang berupa snap) tidak bisa dijalankan.
-6. Di terminal chroot Cubic, salin folder kit (ikon Copy), lalu:
+1. Pasang alat: `sudo apt-add-repository universe && sudo apt-add-repository ppa:cubic-wizard/release && sudo apt update && sudo apt install -y cubic git`
+2. Unduh **xubuntu-24.04.5-desktop-amd64.iso** ke folder kosong `~/cubic-networklab` dan cocokkan SHA256-nya dengan `SHA256SUMS` di mirror.
+3. Ambil kit versi 1.0: `git clone https://github.com/prayoga12338/networklab-os.git ~/networklab-os-kit && cd ~/networklab-os-kit && git checkout 7f2d03a`
+4. `cubic ~/cubic-networklab`, pilih ISO, biarkan isian Custom Disk bawaan. Pada halaman
+   penghapusan snap, build 1.0 mencentang **Thunderbird**.
+5. Di terminal chroot Cubic, salin folder kit lewat ikon Copy, lalu jalankan
    `bash /root/networklab-os-kit/tahap1/customize.sh` sampai muncul `SELESAI`.
-   Periksa `/root/paket-gagal.txt` (tidak ada berkas berarti semua paket terpasang).
-7. Halaman Kernel: biarkan bawaan. Sebelum menekan Generate, di terminal host:
-   `bash ~/networklab-os-kit/tahap1/patch-boot-menu.sh ~/cubic-networklab/custom-disk`
-8. Halaman Compression: pilih **gzip** atau **xz**, lalu Generate.
-9. **Jangan menutup Cubic sebelum `pgrep -a mksquashfs` kosong.** Cubic bisa melaporkan sukses
-   padahal kompresi masih berjalan.
-10. Verifikasi: `bash ~/networklab-os-kit/tahap1/verify-iso.sh <iso> ~/cubic-networklab/custom-disk`
-    Jika ada berkas `BEDA`, ulangi dengan `--fix`, lalu verifikasi ISO `-fixed.iso`.
+6. Halaman Compression: **xz**, lalu Generate.
+7. **Jangan menutup Cubic sebelum `pgrep -a mksquashfs` kosong.** Pada build 1.0 dan 1.1 Cubic
+   mengemas ISO sebelum kompresi selesai sehingga satu berkas `squashfs` di dalam ISO terpotong
+   dan boot berhenti di `initramfs`.
+8. Periksa dan perbaiki ISO (di host):
+   `bash tahap1/verify-iso.sh <iso> ~/cubic-networklab/custom-disk` dan, bila ada baris `BEDA`,
+   ulangi dengan `--fix`. Hasilnya `<iso>-fixed.iso`.
+9. (Opsional) Perbaiki `md5sum.txt` di dalam ISO agar pemeriksaan integritas penginstal lolos:
+   ```
+   mount -o loop,ro <iso> /mnt/iso ; cp /mnt/iso/md5sum.txt /tmp/ ; chmod u+w /tmp/md5sum.txt
+   md5sum custom-disk/casper/minimal.standard.live.squashfs      # hash baru
+   sed -i 's/<hash lama>/<hash baru>/' /tmp/md5sum.txt ; umount /mnt/iso
+   xorriso -indev <iso> -outdev <iso-baru> -boot_image any replay -overwrite on \
+           -map /tmp/md5sum.txt /md5sum.txt -commit
+   ```
+   Pada ISO 1.1, langkah ini mengubah hasil `md5check` di log penginstal dari `fail` menjadi `pass`.
 
-## Uji di VirtualBox
-VM: Linux Ubuntu 64-bit, RAM 4 GB, CPU 2, disk 25 GB (letakkan di drive dengan ruang cukup),
-Display: **VBoxSVGA**, Video Memory 128 MB, 3D tidak dicentang, jaringan NAT.
-Boot ISO -> sesi live -> Install (Bahasa Indonesia, instalasi interaktif, Hapus disk) ->
-cabut ISO -> boot dari disk.
+## Instalasi dan perbaikan pasca-instal (ISO 1.0)
+1. VirtualBox: Linux Ubuntu 64-bit, RAM 4 GB, CPU 2, disk 25 GB (di drive dengan ruang cukup),
+   Display **VBoxSVGA** 128 MB tanpa 3D, jaringan NAT.
+2. Boot ISO, pilih "Try or Install". Penginstal (snap `ubuntu-desktop-bootstrap`) hanya bisa
+   dibuka jika seeding snap `seeded: true`. Pada ISO 1.0 entri Thunderbird masih ada di
+   `seed.yaml` meski snap-nya dihapus, jadi buang dulu di sesi live:
+   ```
+   sudo cp /var/lib/snapd/seed/seed.yaml /var/lib/snapd/seed/seed.yaml.bak
+   sudo python3 - <<'PY'
+   import yaml
+   p="/var/lib/snapd/seed/seed.yaml"; d=yaml.safe_load(open(p))
+   d["snaps"]=[s for s in d["snaps"] if s.get("name")!="thunderbird"]
+   yaml.safe_dump(d,open(p,"w"),default_flow_style=False)
+   PY
+   sudo systemctl restart snapd; sleep 30; snap debug seeding | head -3
+   ```
+3. Instal: Bahasa Indonesia, tanpa internet, instalasi interaktif, "Hapus disk dan pasang".
+4. Setelah boot dari disk: `sudo usermod -aG wireshark $USER` (login ulang), lalu
+   `bash tahap1/apply-branding.sh` dan reboot untuk layar loading NetworkLab-os.
+   Layar loading sesi live tetap bawaan Xubuntu karena memakai `initrd` ISO asli.
 
-## Hasil uji (ISO 1.0, Desember 2026)
-Boot live, instalasi, boot dari disk, nmap, Wireshark (tangkap paket pada enp0s3), dan
-skrip first-login terbukti berjalan di VirtualBox. Masalah yang ditemukan dan perbaikannya
-tercantum pada langkah 4-5, 7, 9-10 di atas.
+## Hasil uji (ISO 1.0)
+Boot live, instal sampai selesai, boot dari disk dengan wallpaper dan logo NetworkLab-os,
+nmap 7.94, Wireshark menangkap paket pada enp0s3 sebagai pengguna biasa, dan `PANDUAN.txt`
+dari skrip first-login terbukti di VirtualBox. Layar loading NetworkLab-os tampil setelah
+`apply-branding.sh`.
+
+## Catatan ISO 1.1
+Perbaikan yang terbukti: `PRETTY_NAME` NetworkLab-os (kotak "Update the release description"
+dimatikan), pengguna sesi live `networklab` (parameter `username=`), seeding snap `true`
+tanpa perbaikan manual (snap tidak dihapus di Cubic), nama penginstal NetworkLab-os, dan
+`md5check` lolos setelah `md5sum.txt` diperbaiki.
+Masalah: penginstal menampilkan "Ada yang salah" sebelum pilihan apa pun. Sudah disingkirkan:
+parameter `username=`, snap Thunderbird (dugaan, belum diuji tuntas), `install-sources.yaml`,
+checksum, `/etc/default/grub`, `plymouthd.conf`, dan layanan grup wireshark. Log antarmuka
+mencatat galat rendering `fl_view_set_textures`; penyebab sebenarnya belum diketahui.
 
 ## Memenuhi rubrik Tahap 1
 | Ketentuan | Lokasi |
 |---|---|
+| ISO boot dan install | ISO 1.0 (lihat Hasil uji) |
 | >= 10 paket + alasan | `packages-install.txt` (20 paket) |
 | Hapus paket tak perlu | `packages-remove.txt` |
-| XFCE, wallpaper, logo, nama | basis Xubuntu; langkah 4-6 `customize.sh`; `plymouth/`; `patch-boot-menu.sh` |
-| Bahasa, zona waktu, pengguna awal | langkah 7 `customize.sh`; `patch-boot-menu.sh` (parameter `username=`) |
+| XFCE, wallpaper, logo, nama | basis Xubuntu; `customize.sh`; `apply-branding.sh` |
+| Bahasa, zona waktu, pengguna awal | `customize.sh`; `patch-boot-menu.sh` (sesi live) |
 | Skrip first-login | `overlay-firstlogin.sh` |
-| Reproducible | README ini, `verify-iso.sh` |
+| Reproducible | README ini, `verify-iso.sh`; langkah manual dicatat di atas |
 
-## Catatan yang belum terverifikasi (v1.1)
-Tema Plymouth, parameter `username=networklab` pada menu boot, layanan grup wireshark, dan
-penandaan pintasan Wireshark sebagai tepercaya baru ditulis dan belum diuji di ISO.
-Catat hasil ujinya di sini setelah build.
-
-## Branding pasca-instal (ISO 1.0)
-Layar loading pada sesi live memakai `initrd` bawaan ISO asli dan tetap bertuliskan Xubuntu.
-Pada sistem yang sudah terinstal, jalankan `bash tahap1/apply-branding.sh` lalu reboot untuk
-mengganti layar loading (Plymouth), nama menu GRUB, dan nama distro. Belum terverifikasi
-di ISO ini; catat hasilnya di sini setelah diuji.
+## Log kontribusi
+| Anggota | GitHub | Kontribusi |
+|---|---|---|
+| (isi) | (isi) | (isi) |
