@@ -1,0 +1,10 @@
+config BR2_PACKAGE_NL_PKTSTAT
+	bool "nl-pktstat"
+	depends on BR2_LINUX_KERNEL
+	help
+	  Modul kernel NetworkLab-os (B1): entri /proc/nl_pktstat yang
+	  menampilkan jumlah paket IPv4 per protokol (TCP, UDP, ICMP,
+	  lainnya) beserta token unik kelompok.
+
+comment "nl-pktstat needs a Linux kernel to be built"
+	depends on !BR2_LINUX_KERNEL

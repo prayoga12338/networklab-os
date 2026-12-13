@@ -1,0 +1,2 @@
+source "$BR2_EXTERNAL_NETWORKLAB_PATH/package/nl-pktstat/Config.in"
+source "$BR2_EXTERNAL_NETWORKLAB_PATH/package/nl-pktstat-test/Config.in"

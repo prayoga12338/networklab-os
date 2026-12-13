@@ -1,0 +1,6 @@
+config BR2_PACKAGE_NL_PKTSTAT_TEST
+	bool "nl-pktstat-test"
+	select BR2_PACKAGE_NL_PKTSTAT
+	help
+	  Program uji user-space untuk modul nl-pktstat: membaca
+	  /proc/nl_pktstat dan memeriksa token unik kelompok.
