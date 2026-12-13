@@ -1,0 +1,34 @@
+# NetworkLab-os Tahap 2: router/firewall mini (x86_64, BusyBox init)
+# Dasar: qemu_x86_64_defconfig (Buildroot 2026.02), ditambah kustomisasi kelompok.
+BR2_x86_64=y
+BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_18=y
+BR2_GLOBAL_PATCH_DIR="board/qemu/patches"
+BR2_DOWNLOAD_FORCE_CHECK_HASHES=y
+BR2_SYSTEM_DHCP="eth0"
+BR2_ROOTFS_POST_BUILD_SCRIPT="board/qemu/x86_64/post-build.sh"
+BR2_ROOTFS_POST_IMAGE_SCRIPT="board/qemu/post-image.sh"
+BR2_ROOTFS_POST_SCRIPT_ARGS="$(BR2_DEFCONFIG)"
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_CUSTOM_VERSION=y
+BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="6.18.7"
+BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
+BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="board/qemu/x86_64/linux.config"
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_NETWORKLAB_PATH)/board/networklab/linux-netfilter.fragment"
+BR2_LINUX_KERNEL_NEEDS_HOST_LIBELF=y
+BR2_TARGET_ROOTFS_EXT2=y
+# BR2_TARGET_ROOTFS_TAR is not set
+BR2_PACKAGE_HOST_QEMU=y
+BR2_PACKAGE_HOST_QEMU_SYSTEM_MODE=y
+# --- kustomisasi NetworkLab-os ---
+BR2_TARGET_GENERIC_HOSTNAME="networklab-router"
+BR2_TARGET_GENERIC_ISSUE="NetworkLab-os Router - Kelompok2-IK25B-002"
+BR2_TARGET_GENERIC_ROOT_PASSWD="netlab-root"
+BR2_ROOTFS_USERS_TABLES="$(BR2_EXTERNAL_NETWORKLAB_PATH)/board/networklab/users.table"
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_NETWORKLAB_PATH)/board/networklab/overlay"
+# --- paket (use case router/firewall mini) ---
+BR2_PACKAGE_NFTABLES=y
+BR2_PACKAGE_DNSMASQ=y
+BR2_PACKAGE_DROPBEAR=y
+# --- modifikasi kernel B1: modul /proc statistik paket per protokol ---
+BR2_PACKAGE_NL_PKTSTAT=y
+BR2_PACKAGE_NL_PKTSTAT_TEST=y

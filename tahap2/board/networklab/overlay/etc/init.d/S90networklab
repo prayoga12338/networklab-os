@@ -1,0 +1,23 @@
+#!/bin/sh
+# Layanan otomatis NetworkLab-os: IP forwarding, modul statistik paket, firewall nftables.
+case "$1" in
+  start)
+    echo "[NetworkLab] Kelompok2-IK25B-002 - menyalakan layanan router"
+    echo 1 > /proc/sys/net/ipv4/ip_forward
+    modprobe nl_pktstat 2>/dev/null || insmod "$(find /lib/modules -name nl_pktstat.ko | head -n 1)" 2>/dev/null
+    [ -f /etc/nftables.conf ] && nft -f /etc/nftables.conf
+    ;;
+  stop)
+    rmmod nl_pktstat 2>/dev/null
+    nft flush ruleset 2>/dev/null
+    ;;
+  restart|reload)
+    "$0" stop
+    "$0" start
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+    ;;
+esac
+exit 0

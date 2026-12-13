@@ -1,0 +1,2 @@
+# username uid group gid password home shell groups comment
+netlab -1 netlab -1 =netlab /home/netlab /bin/sh - Pengguna NetworkLab non-root
