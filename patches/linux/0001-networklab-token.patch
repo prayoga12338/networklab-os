@@ -1,0 +1,10 @@
+--- a/init/main.c
++++ b/init/main.c
+@@ -922,6 +922,7 @@
+ 	boot_cpu_init();
+ 	page_address_init();
+ 	pr_notice("%s", linux_banner);
++	pr_info("NetworkLab-os: Kelompok2-IK25B-002\n");
+ 	setup_arch(&command_line);
+ 	/* Static keys and static calls are needed by LSMs */
+ 	jump_label_init();
