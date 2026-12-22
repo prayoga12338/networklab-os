@@ -22,3 +22,13 @@ Kelompok 2 - IK25B - Token: Kelompok2-IK25B-002
 
 - Banner login: overlay/etc/issue dan motd
 
+
+## Build dari defconfig (dijalankan di folder buildroot-2026.02)
+
+    make BR2_EXTERNAL=/path/networklab-os/external BR2_DEFCONFIG=/path/networklab-os/networklab_defconfig defconfig
+    make
+
+## Menjalankan di QEMU
+
+    ./run.sh [path/ke/disk.img]
+
