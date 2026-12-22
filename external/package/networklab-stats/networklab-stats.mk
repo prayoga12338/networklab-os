@@ -1,0 +1,26 @@
+
+NETWORKLAB_STATS_VERSION = 1.0
+
+NETWORKLAB_STATS_SITE = $(BR2_EXTERNAL_NETWORKLAB_PATH)/package/networklab-stats/src
+
+NETWORKLAB_STATS_SITE_METHOD = local
+
+NETWORKLAB_STATS_LICENSE = GPL-2.0
+
+define NETWORKLAB_STATS_BUILD_TEST
+	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_LDFLAGS) \
+		-o $(@D)/nl_stats_test $(@D)/nl_stats_test.c
+
+endef
+NETWORKLAB_STATS_POST_BUILD_HOOKS += NETWORKLAB_STATS_BUILD_TEST
+
+define NETWORKLAB_STATS_INSTALL_TEST
+	$(INSTALL) -D -m 0755 $(@D)/nl_stats_test $(TARGET_DIR)/usr/bin/nl_stats_test
+
+endef
+NETWORKLAB_STATS_POST_INSTALL_TARGET_HOOKS += NETWORKLAB_STATS_INSTALL_TEST
+
+$(eval $(kernel-module))
+
+$(eval $(generic-package))
+

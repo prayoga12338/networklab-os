@@ -1,0 +1,24 @@
+
+#!/bin/sh
+
+# Layanan NetworkLab-os: aktifkan mode router mini dan modul statistik
+
+MOD=/lib/modules/$(uname -r)/updates/networklab_stats.ko
+case "$1" in
+
+start)
+    echo 1 > /proc/sys/net/ipv4/ip_forward
+    [ -f "$MOD" ] && insmod "$MOD"
+    echo "NetworkLab-os: layanan aktif | Token: Kelompok2-IK25B-002" > /dev/kmsg
+    echo "NetworkLab-os: layanan lab aktif (ip_forward=1, modul statistik dimuat)"
+    ;;
+  stop)
+    rmmod networklab_stats 2>/dev/null
+    echo 0 > /proc/sys/net/ipv4/ip_forward
+    ;;
+  *)
+    echo "Pemakaian: $0 {start|stop}"
+    exit 1
+    ;;
+
+esac

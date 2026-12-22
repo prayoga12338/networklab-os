@@ -1,0 +1,3 @@
+
+labuser -1 labuser -1 =networklab /home/labuser /bin/sh - Pengguna NetworkLab-os
+

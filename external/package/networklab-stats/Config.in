@@ -1,0 +1,11 @@
+
+config BR2_PACKAGE_NETWORKLAB_STATS
+	bool "networklab-stats"
+	depends on BR2_LINUX_KERNEL
+	help
+	  Modul kernel statistik paket per protokol di
+	  /proc/networklab_stats beserta program uji.
+
+comment "networklab-stats needs a Linux kernel to be built"
+	depends on !BR2_LINUX_KERNEL
+
